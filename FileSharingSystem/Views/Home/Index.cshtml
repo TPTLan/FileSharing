@@ -1,0 +1,234 @@
+﻿@model List<FileModel>
+@using System.Security.Claims
+@{
+    // Accessing the query parameter from the URL (e.g., ?search=somevalue)
+    var query = Context.Request.Query["searchQuery"];
+}
+
+
+<div class="container mt-5">
+    <h2 class="text-center mb-4">Trang chủ - Danh sách tệp đã tải lên</h2>
+
+    <div class="card p-4 shadow-sm">
+        @if (User.Identity.IsAuthenticated)
+        {
+            <!-- Hiển thị thông báo thành công từ TempData -->
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success">
+                    @TempData["SuccessMessage"]
+                </div>
+            }
+
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <div class="alert alert-danger" role="alert">
+                    @TempData["ErrorMessage"]
+                </div>
+            }
+
+            <!-- Form tải lên tệp -->
+            <div class="mb-4">
+               <h5 class="mb-3">Tải lên tệp mới</h5>
+               <form asp-controller="FileManagement" asp-action="Upload" method="post" enctype="multipart/form-data" id="uploadForm">
+                   <div class="input-group">
+                       <input type="file" name="file" class="form-control" required />
+                       <button type="submit" class="btn btn-primary">Tải lên</button>
+                   </div>
+               </form>
+               <!-- Thanh loading (spinner) -->
+                <div id="loadingSpinner" class="d-none mt-3 text-center">
+                    <div class="spinner-border text-primary spinner-custom" role="status">
+                        <span class="visually-hidden">Đang tải lên...</span>
+                    </div>
+                    <p class="mt-3">File đang được quét virus bởi VirusTotal!</p>
+                </div>
+           </div>
+
+
+           <script>
+               document.getElementById("uploadForm").addEventListener("submit", function () {
+                   document.getElementById("loadingSpinner").classList.remove("d-none");
+               });
+           </script>
+
+            <!-- Form tìm kiếm -->
+            <div class="mb-4">
+                <h5 class="mb-3">Tìm kiếm tệp</h5>
+                <form asp-controller="Home" asp-action="Index" method="get">
+                    <div class="input-group">
+                        <input type="text" name="searchQuery" class="form-control" placeholder="Nhập tên tệp để tìm kiếm..." value="@query" />
+                        <button type="submit" class="btn btn-secondary">Tìm kiếm</button>
+                    </div>
+                </form>
+            </div>
+        }
+        else
+        {
+            <!-- Thông báo yêu cầu đăng nhập -->
+            <div class="alert alert-warning text-center">
+                Bạn cần <a href="/Identity/Account/Login" class="alert-link">đăng nhập</a> để tải lên tệp tin.
+            </div>
+        }
+    </div>
+
+    <!-- Nút chuyển đổi giữa danh sách tệp -->
+    @if (User.Identity.IsAuthenticated)
+    {
+        <div class="text-center mt-4 mb-4">
+            <button class="btn btn-outline-primary me-2" onclick="showAllFiles()">Tất cả tệp</button>
+            <button class="btn btn-outline-primary" onclick="showUserFiles()">Tệp của tôi</button>
+        </div>
+    }
+
+    <!-- Danh sách tất cả tệp đã tải lên -->
+    <div id="allFiles" class="container mt-4">
+        <h5 class="mb-3">Danh sách tệp đã tải lên</h5>
+        @if (Model != null && Model.Any())
+        {
+            <div class="row">
+                @foreach (var file in Model)
+                {
+                    <div class="col-md-2 mb-6">
+                        <div class="card shadow-sm" style="height: 250px;">
+                            <a href="@Url.Action("Open", "FileManagement", new { id = file.Id })" class="btn btn-light mt-auto">
+                                <div class="card-body d-flex flex-column">
+                                    <h6 class="card-title text-truncate">@file.FileName</h6>
+                                    <p class="card-text small">
+                                        Ngày tải lên: @file.UploadedAt.ToString("dd/MM/yyyy HH:mm")<br />
+                                        Loại tệp: @file.FileType<br />
+                                        Kích thước: @FileSizeFormatter.FormatFileSize(file.FileSize)
+                                    </p>
+                                    @if (file.FileType == "application/pdf" || file.FileType == "application/docx" || file.FileType == "application/doc")
+                                    {
+                                        <iframe src="@Url.Action("OpenPdf", "FileManagement", new { id = file.Id })" style="width:100%; height:150px;" frameborder="0"></iframe>
+                                    }
+                                    <a href="@Url.Action("Download", "FileManagement", new { id = file.Id })" style="background-color:#CCCCCC" class="btn btn-light mt-2">Tải xuống</a>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-info text-center">Không có tệp nào để hiển thị.</div>
+        }
+    </div>
+
+    <!-- Danh sách tệp của người dùng -->
+    <div id="userFiles" class="mt-4" style="display:none;">
+        <h5 class="mb-3">Danh sách tệp của tôi</h5>
+        @if (Model != null && Model.Any())
+        {
+            <div class="row">
+                @foreach (var file in Model.Where(f => f.UserId == User.FindFirstValue(ClaimTypes.NameIdentifier)))
+                {
+                    <div class="col-md-2 mb-6">
+                        <div class="card shadow-sm" style="height: 250px;">
+                            <a href="@Url.Action("Open", "FileManagement", new { id = file.Id })" class="btn btn-light mt-auto">
+                                <div class="card-body d-flex flex-column">
+                                    <h6 class="card-title text-truncate">@file.FileName</h6>
+                                    <p class="card-text small">
+                                        Ngày tải lên: @file.UploadedAt.ToString("dd/MM/yyyy HH:mm")<br />
+                                        Loại tệp: @file.FileType<br />
+                                        Kích thước: @FileSizeFormatter.FormatFileSize(file.FileSize)
+                                    </p>
+                                    @if (file.FileType == "application/pdf" || file.FileType == "application/docx" || file.FileType == "application/doc")
+                                    {
+                                        <iframe src="@Url.Action("OpenPdf", "FileManagement", new { id = file.Id })" style="width:100%; height:150px;" frameborder="0"></iframe>
+                                    }
+                                    <a href="@Url.Action("Download", "FileManagement", new { id = file.Id })" style="background-color:#CCCCCC" class="btn btn-light mt-2">Tải xuống</a>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-info text-center">Không có tệp nào để hiển thị.</div>
+        }
+    </div>
+
+</div>
+
+
+<!-- CSS -->
+<style>
+    .card {
+        border-radius: 10px;
+        border: 1px solid #dee2e6;
+        transition: transform 0.2s;
+    }
+
+        .card:hover {
+            transform: scale(1.02);
+        }
+
+    .btn-outline-primary {
+        transition: background-color 0.3s;
+    }
+
+        .btn-outline-primary:hover {
+            background-color: #007bff;
+            color: #fff;
+        }
+
+    .table th, .table td {
+        vertical-align: middle;
+    }
+
+    .thead-dark th {
+        background-color: #ffc107;
+        color: black;
+    }
+
+    .text-truncate {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .d-none {
+        display: none;
+    }
+
+</style>
+
+<!-- JavaScript -->
+<script>
+    function showAllFiles() {
+        document.getElementById('allFiles').style.display = 'block';
+        document.getElementById('userFiles').style.display = 'none';
+    }
+
+    function showUserFiles() {
+        document.getElementById('allFiles').style.display = 'none';
+        document.getElementById('userFiles').style.display = 'block';
+    }
+</script>
+
+
+<script>
+    setTimeout(function () {
+        const alertBox = document.querySelector('.alert-danger');
+        if (alertBox) {
+            alertBox.style.display = 'none';
+        }
+    }, 10000); // Ẩn sau 5 giây
+</script>
+
+<script>
+    setTimeout(function () {
+        const alertBox = document.querySelector('.alert-success');
+        if (alertBox) {
+            alertBox.style.display = 'none';
+        }
+    }, 10000); // Ẩn sau 5 giây
+</script>
+
+
+
