@@ -1,95 +1,76 @@
+---
+## 💡 Nhiệm Vụ
+👤 **Trần Phan Tuyết Lan**  
+- 💻 Developer – Xây dựng và phát triển hệ thống  
+- 📑 Writer – Viết tài liệu & báo cáo  
+- 🚀 Maintainer – Triển khai và bảo trì dự án#
+ ---
+🚀 File Sharing System
+Hệ thống chia sẻ file trực tuyến, hỗ trợ xác thực người dùng, upload/download và quản lý file cá nhân.  
+Được phát triển bằng **ASP.NET** + **MySQL**.
+---
+## ⚙️ Cách khởi chạy project
+1. **Yêu cầu môi trường**
+   - Visual Studio với workload **ASP.NET and Web Development**.
+   - Hệ quản trị cơ sở dữ liệu **MySQL**.
+2. **Chuẩn bị**
+   - Tải source code hoặc clone repo:
+     ```bash
+     git clone https://github.com/TPTLan/FileSharing.git
+     ```
+   - Mở file solution:
+     ```
+     FileSharingSystem.sln
+     ```
+   - Nếu thư mục `Migrations` có file cũ → **xóa đi**.
+   - Mở file `appsettings.json` và cấu hình `username` + `password` MySQL.
 
-####### Cách khởi chạy project ########
+3. **Database**
+   - Tạo database trống với tên **`filesharingdb`** (không cần tạo bảng).
+4. **Migration**
+   - Vào: `Tools` → `NuGet Package Manager` → `Package Manager Console`.
+   - Chạy lần lượt:
+     ```powershell
+     Add-Migration InitialCreate
+     Update-Database
+     ```
+5. **Khởi động dự án**
+   - Sau khi migrate thành công, chạy dự án từ Visual Studio.
+---
+## ✨ Chức năng chính
 
-           -Yêu cầu sử dụng Visual studio đã cài đặt ASP.NET and web development và hệ quản trị cơ sở dữ liệu Mysql
-           -Dowload src và mở file FileSharingSystem.sln hoặc clone src từ github
-           -Nếu trong thư mục migrate có bất cứ file nào -> xóa
-           -Vào file appsetting.json cấu hình tài khoản mysql bao gồm username và password
-           -Tạo sẳn database có tên là filesharingdb -> không cần tạo table
-           -Tiến hành gõ lệnh trong: Tools/NuGet Packet Manager/Packet Manager Console
-                      + Add-Migration InitialCreate
-                      + Update-Database 
-           -Sau khi migrate xong có thể tiến hành khởi động dự án
-
-
-####### Một số chức năng chính #######
-
-+Xác Thực
-
-           -Đăng kí tài khoản ( bao gồm gửi email xác nhận, khi nhấn vào link được gửi đến mail thì tài khoản mới được tạo )
-              * Lưu ý: kể từ lúc nhấn vào nút đăng ký người dùng có 5 phút để nhấn vào đường dẫn kích hoạt tài khoản được gửi qua email, 
-                         nếu quá thời gian này người dùng buộc phải đăng ký lại từ đầu.
-
-                      - Mật khẩu đăng kí không dưới 6 kí tự, bao gồm số - chữ hoa - chữ thường và một kí tự đặc biệt 
-                      (loại trừ các kí tự này: /\""'*)
-                         
-           -Đăng nhập
-
-
-+Trang chủ:
-
-           -Chia sẽ file: Cho phép các định dạng sau: 
-
-                      * Lưu ý : file sẽ được quét virus, vì là api free nên có thể yêu cầu quét sẽ bị cho vào hàng đợi,
-                      khi này người dùng cần chờ đến vài phút sau thì tiến hành upload lại file đó thì sẽ thành công.
-                      Lúc này sẽ thông báo là server quá tải.
-                      // Image formats
-                      ".jpg", ".jpeg", ".png", ".gif",
-           
-                      // Document formats
-                      ".pdf", ".docx", ".doc", ".xls", ".xlsx", ".txt", ".rtf", ".ppt", ".pptx", ".odt", ".ods", ".odp", 
-                  
-                      // Audio formats
-                      ".mp3", ".wav", ".aac", ".flac", ".ogg", ".wma", ".m4a", 
-                  
-                      // Video formats
-                      ".mp4", ".avi", ".mov", ".mkv", ".flv", ".wmv", ".mpeg", ".3gp", 
-                  
-                      // Compressed/archive formats
-                      ".zip", ".rar", ".7z", ".tar", ".gz", ".bz2", ".xz", 
-                  
-                      // Font files
-                      ".ttf", ".otf", ".woff", ".woff2", 
-                  
-                      // Other common files
-                      ".csv", ".ics", ".apk", ".iso"
-
-                      +Nếu tải lên file thành công thì hiển thị thông báo kèm trạng thái góc dưới trái màn hình
-                      +Nếu file có virus thông báo không thành công và không tải lên file.
-
-                      
-           -Hiển thị danh sách file từ nhiều người dùng ( bao gồm thông tin ngày đăng tải, dung lượng, loại file)
-           
-           -Hiển thị danh sách file bản thân người dùng đăng
-           
-           -Tải file trực tiếp
-           
-           -Mở file trực tiếp từ trang web :
-                      +Lưu ý : Hiện tại các định dạng có thể mở trực tiếp -File tài liệu có định dạng .pdf, .docx, .txt 
-                      -Hình ảnh 
-                      -Video 
-                      +Còn lại các định dạng khác cần tải về mới có thể xem
-
-+Quản lí file : 
-           * Lưu ý : Việc quản lí file chỉ được thực hiện với những file do chính người dùng đó đăng lên
-           -Hiển thị file (bao gồm thông tin ngày đăng tải, dung lượng, loại file)
-           
-           -Phân loại file( hình ảnh, file tài liệu (pdf, docs, ecel)
-           
-           -Xóa file
-           
-           -Tải về file
-           
-           -Tìm kiếm file theo tên
-           
-           -Xem profile của bản thân
-
-+Quản lí tài khoản
-           -Xóa tài khoản ( xóa tất cả thông tin bao gồm đăng nhập, yêu cầu đăng kí lại nếu muốn dùng tài khoản đó)
-           
-           -Đổi mật khẩu ( yêu cầu mật khẩu cũ còn hiệu lực)
-           
-           -Đổi email
-           
-
-
+### 🔑 Xác thực
+- [x] Đăng ký tài khoản (kèm email xác thực, link kích hoạt có hiệu lực 5 phút).
+- [x] Yêu cầu mật khẩu tối thiểu 6 ký tự, bao gồm số + chữ hoa + chữ thường + ký tự đặc biệt (trừ `/ \" ' *`).
+- [x] Đăng nhập bằng tài khoản đã kích hoạt.
+---
+### 🏠 Trang chủ & Chia sẻ file
+- Upload nhiều định dạng: hình ảnh, tài liệu, audio, video, nén/giải nén, font, csv, apk, iso...
+- Tích hợp **quét virus** (API free → có thể chậm, yêu cầu re-upload nếu server quá tải).
+- Thông báo trạng thái upload ở góc dưới trái.
+- Nếu file có virus → từ chối upload.
+- Hiển thị danh sách file (ngày đăng, dung lượng, loại file).
+- Xem danh sách file cá nhân.
+- Tải file trực tiếp.
+- Mở trực tiếp trên web với các định dạng:
+  - Tài liệu: `.pdf`, `.docx`, `.txt`
+  - Hình ảnh: `.jpg`, `.png`, `.gif`...
+  - Video: `.mp4`, `.avi`, `.mov`...
+---
+### 📂 Quản lý file
+- Hiển thị danh sách file cá nhân (ngày đăng, dung lượng, loại file).
+- Phân loại file (ảnh, tài liệu, excel...).
+- Xóa file cá nhân.
+- Tải về file.
+- Tìm kiếm file theo tên.
+- Xem profile cá nhân.
+---
+### 👤 Quản lý tài khoản
+- Xóa tài khoản (xóa toàn bộ dữ liệu, muốn dùng lại phải đăng ký mới).
+- Đổi mật khẩu (yêu cầu mật khẩu cũ hợp lệ).
+- Đổi email đăng nhập.
+---
+## 📌 Ghi chú
+- Hệ thống hiện tại sử dụng API quét virus miễn phí, nên thời gian phản hồi có thể chậm.
+- Database chỉ cần tạo trống, migration sẽ tự động sinh bảng.
+---
